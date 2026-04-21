@@ -16,24 +16,33 @@ fi
 
 DEBUG_DIR="$INSTALL_DIR/debug"
 
-mkdir -p "$DEBUG_DIR"
+if [ ! -d "$DEBUG_DIR" ]; then
+  mkdir -p "$DEBUG_DIR"
 
-find "$BIN_DIR" -type f -executable | while read -r bin; do
-  if file "$bin" | grep -q "ELF"; then
-    base="$(basename "$bin")"
-    debug_file="$DEBUG_DIR/$base.debug"
+  find "$BIN_DIR" -type f -executable -print0 | while IFS= read -r -d '' bin; do
+    if file "$bin" | grep -q "ELF"; then
+      base="$(basename "$bin")"
+      debug_file="$DEBUG_DIR/$base.debug"
 
-    echo "Splitting debug: $base"
+      echo "Splitting debug: $base"
 
-    # 1. Extract debug symbols
-    "$INSTALL_DIR/bin/llvm-objcopy" --only-keep-debug "$bin" "$debug_file"
+      # 1. Extract debug symbols
+      "$INSTALL_DIR/bin/llvm-objcopy" --only-keep-debug "$bin" "$debug_file"
 
-    # 2. Strip the binary
-    "$INSTALL_DIR/bin/llvm-strip" --strip-all "$bin"
+      # 2. Strip debug info
+      "$INSTALL_DIR/bin/llvm-strip" --strip-debug "$bin"
 
-    # 3. Add debug link
-    "$INSTALL_DIR/bin/llvm-objcopy" \
-      --add-gnu-debuglink="$debug_file" \
-      "$bin"
-  fi
-done
+      # 3. Attach debug link
+      "$INSTALL_DIR/bin/llvm-objcopy" \
+        --add-gnu-debuglink="$debug_file" \
+        "$bin"
+    fi
+  done
+fi
+
+
+
+# compress to tar
+TAR_FILE_NAME="${INSTALL_DIR}_$(date +%d_%m_%Y).tar"
+tar --exclude="$INSTALL_DIR/debug" -cvf "$TAR_FILE_NAME" "$INSTALL_DIR"
+xz -T0 -v "$TAR_FILE_NAME"
