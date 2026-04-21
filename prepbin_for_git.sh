@@ -29,7 +29,7 @@ find "$BIN_DIR" -type f -executable | while read -r bin; do
     "$INSTALL_DIR/bin/llvm-objcopy" --only-keep-debug "$bin" "$debug_file"
 
     # 2. Strip the binary
-    "$INSTALL_DIR/bin/llvm-strip" --strip-debug "$bin"
+    "$INSTALL_DIR/bin/llvm-strip" --strip-all "$bin"
 
     # 3. Add debug link
     "$INSTALL_DIR/bin/llvm-objcopy" \
