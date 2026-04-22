@@ -2,6 +2,7 @@
 // Use above in the in-tree
 // #include "../../../include/llvm/Transforms/Instrumentation/GatePlacement.h"
 
+#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/raw_ostream.h"
 
@@ -25,6 +26,10 @@
 namespace llvm {
 
 namespace {
+
+static cl::opt<bool> GatePlacementWarnPolicySkip(
+    "gate-placement-warn-policy-skip", cl::Hidden, cl::init(false),
+    cl::desc("Emit gate-placement warnings when policy loading fails"));
 
 std::string sanitizeForFilename(std::string S) {
   for (char &C : S) {
@@ -224,6 +229,8 @@ bool GatePlacementPass::loadPolicyFromFixedPath() {
 }
 
 void GatePlacementPass::warnPolicySkip(const std::string &Reason) const {
+  if (!GatePlacementWarnPolicySkip)
+    return;
   errs() << "[gate-placement] warning: skipping pass '" << KPipelineName
          << "' because " << Reason << ": " << KPolicyPath << "\n";
 }

@@ -5,6 +5,7 @@ add_llvm_component_library(LLVMInstrumentation
   ControlHeightReduction.cpp
   DataFlowSanitizer.cpp
   GatePlacement.cpp
+  privilege_domains.pb.cc
   GCOVProfiling.cpp
   BlockCoverageInference.cpp
   MemProfiler.cpp
@@ -43,3 +44,10 @@ add_llvm_component_library(LLVMInstrumentation
   TransformUtils
   ProfileData
   )
+
+find_package(Protobuf REQUIRED)
+if(TARGET protobuf::libprotobuf)
+  target_link_libraries(LLVMInstrumentation PRIVATE protobuf::libprotobuf)
+else()
+  target_link_libraries(LLVMInstrumentation PRIVATE ${Protobuf_LIBRARIES})
+endif()
