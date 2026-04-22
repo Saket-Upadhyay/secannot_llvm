@@ -3,9 +3,6 @@
 
 #include "llvm/IR/Module.h"
 #include "llvm/IR/PassManager.h"
-
-#include "llvm/ADT/StringRef.h"
-
 #include <memory>
 #include <set>
 #include <string>
@@ -86,10 +83,11 @@ public:
   bool assignSectionToGlobal(GlobalValue &GV, GatePlacementPass *Pass);
 
 private:
-  static constexpr const char *kPolicyPath =
-      "/etc/hercules/llvmpolicy/privilege.pb";
-  static constexpr const char *kPipelineName = "gate-placement";
-
+  static constexpr const char *KPolicyPath = "/etc/hercules/llvmpolicy/privilege.pb";
+  static constexpr const char *KPipelineName = "gate-placement";
+  static constexpr StringLiteral KDataSectionPrefix = ".data.";
+  static constexpr StringLiteral KFunctionSectionPrefix = ".text.";
+  static constexpr StringLiteral KDebugOutputDir = "/tmp/sectionassignlogs";
   bool loadPolicyFromFixedPath();
   void warnPolicySkip(const std::string &Reason) const;
 
@@ -101,11 +99,11 @@ private:
                                std::string Domain, std::string Section) const;
   void saveSectionAssignmentsToFile(const std::string &Filename) const;
 
-  std::unique_ptr<GatePlacementPolicy> Policy_;
-  bool HasPolicy_ = false;
-  GatePlacementMetrics Metrics_;
-  mutable std::vector<SectionAssignmentEntry> SectionAssignments_;
-  mutable std::set<std::string> SectionAssignmentKeys_;
+  std::unique_ptr<GatePlacementPolicy> Policy;
+  bool HasPolicy = false;
+  GatePlacementMetrics Metrics;
+  mutable std::vector<SectionAssignmentEntry> SectionAssignments;
+  mutable std::set<std::string> SectionAssignmentKeys;
 };
 
 } // namespace llvm
