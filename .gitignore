@@ -26,6 +26,10 @@
 # Ignore the user specified CMake presets in subproject directories.
 /*/CMakeUserPresets.json
 
+# Ignore proto-generated files.
+**/privilege_domains.pb.cc
+**/privilege_domains.pb.h
+
 # Nested build directory
 /build*
 /install

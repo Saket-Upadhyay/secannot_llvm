@@ -15,6 +15,14 @@ LLVM_TARGETS="${LLVM_TARGETS:-X86;RISCV}"
 # ---- Sanity checks ----
 command -v cmake >/dev/null || { echo "cmake not found"; exit 1; }
 command -v ninja >/dev/null || { echo "ninja not found"; exit 1; }
+command -v protoc >/dev/null || { echo "protoc not found"; exit 1; }
+
+# Remove old generated files to avoid stale headers/sources
+rm -f "$LLVM_SRC_DIR/lib/Transforms/Instrumentation"/*.pb.h
+rm -f "$LLVM_SRC_DIR/lib/Transforms/Instrumentation"/*.pb.cc
+
+# Generate new protobuf headers/sources from the .proto file
+bash "$ROOT_DIR/cpm_proto/build_and_patch_headers.sh"
 
 # ---- Configure ----
 mkdir -p "$BUILD_DIR"

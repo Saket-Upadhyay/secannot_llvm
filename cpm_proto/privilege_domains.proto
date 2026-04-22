@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package privilege_domains;
+
+// Top-level message containing all privilege domain data
+message PrivilegeDomains {
+  ObjectMap object_map = 1;
+  SubjectMap subject_map = 2;
+  repeated PrivilegeRule privileges = 3;
+}
+
+// Object domains mapping
+message ObjectMap {
+  repeated ObjectDomain object_domains = 1;
+}
+
+message ObjectDomain {
+  string name = 1;                    // e.g., "OD_1"
+  repeated string objects = 2;        // Object identifiers
+  repeated int32 sizes = 3;           // Size in bytes for each object
+}
+
+// Subject domains mapping
+message SubjectMap {
+  repeated SubjectDomain subject_domains = 1;
+}
+
+message SubjectDomain {
+  string name = 1;                    // e.g., "SD_0"
+  repeated string subjects = 2;       // Function/subject identifiers
+  repeated int32 sizes = 3;           // Size in bytes for each subject
+  int64 read_instructions = 4;
+  int64 write_instructions = 5;
+  int64 call_instructions = 6;
+  int64 return_instructions = 7;
+  repeated bool is_internal = 8;
+}
+
+// Privilege rules
+message PrivilegeRule {
+  Principal principal = 1;
+  AccessPolicy can_read = 2;
+  AccessPolicy can_write = 3;
+  repeated string can_call = 4;       // Subject domains that can be called
+  repeated string can_return = 5;     // Subject domains that can be returned to
+}
+
+message Principal {
+  string subject = 1;                 // Subject domain name (e.g., "SD_0")
+  ExecutionContext execution_context = 2;
+}
+
+message ExecutionContext {
+  repeated string uid = 1;            // User IDs or "nuid"
+}
+
+message AccessPolicy {
+  repeated string objects = 1;        // Object domain names
+}
